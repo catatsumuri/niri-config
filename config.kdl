@@ -1,0 +1,692 @@
+// この設定ファイルは KDL 形式です: https://kdl.dev
+// "/-" は直後のノードをコメントアウトします。
+// 設定の詳しい説明は wiki を参照してください:
+// https://niri-wm.github.io/niri/Configuration:-Introduction
+
+// 入力デバイスの設定。
+// すべてのオプション一覧は wiki を参照してください:
+// https://niri-wm.github.io/niri/Configuration:-Input
+input {
+    keyboard {
+        xkb {
+            // rules、model、layout、variant、options を設定できます。
+            // 詳しくは xkeyboard-config(7) を参照してください。
+
+            // 例:
+            // layout "us,ru"
+            // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
+
+            // このセクションが空の場合、niri は xkb の設定を
+            // org.freedesktop.locale1 から取得します。これらは
+            // localectl set-x11-keymap で変更できます。
+            layout "jp"
+            options "ctrl:nocaps"
+        }
+
+        // 起動時に numlock を有効にします。この設定を省くと無効になります。
+        numlock
+    }
+
+    // 以降のセクションは libinput の設定です。
+    // 設定を省くと、その機能は無効になるか、デフォルト値のままになります。
+    // ここでコメントアウトされている設定はすべて例であり、デフォルト値ではありません。
+    touchpad {
+        // off
+        tap
+        // dwt
+        // dwtp
+        // drag false
+        // drag-lock
+        natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // pinch-sensitivity 1.0
+        // scroll-method "two-finger"
+        // disabled-on-external-mouse
+    }
+
+    mouse {
+        // off
+        // natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // scroll-method "no-scroll"
+    }
+
+    trackpoint {
+        // off
+        // natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // scroll-method "on-button-down"
+        // scroll-button 273
+        // scroll-button-lock
+        // middle-emulation
+    }
+
+    // コメントを外すと、フォーカスが移ったウィンドウの中央にマウスが移動します。
+    // warp-mouse-to-focus
+
+    // マウスを重ねるだけで、ウィンドウや出力に自動的にフォーカスします。
+    // max-scroll-amount="0%" にすると、画面内に完全に収まっているウィンドウだけが対象になります。
+    // focus-follows-mouse max-scroll-amount="0%"
+}
+
+// 出力は名前を指定して設定できます。名前は niri の
+// 実行中に `niri msg outputs` で確認できます。
+// ノート PC の内蔵ディスプレイは通常 "eDP-1" という名前です。
+// 詳しくは wiki を参照してください:
+// https://niri-wm.github.io/niri/Configuration:-Outputs
+// "/-" を削除してノードのコメントアウトを解除するのを忘れないでください！
+/-output "eDP-1" {
+    // この出力を無効にするには、次の行のコメントを外してください。
+    // off
+
+    // 出力の解像度と、任意でリフレッシュレートを指定します。
+    // 形式は "<幅>x<高さ>" または "<幅>x<高さ>@<リフレッシュレート>" です。
+    // リフレッシュレートを省略すると、その解像度で最も高い
+    // リフレッシュレートが選ばれます。
+    // mode 自体を省略した場合や無効な値の場合は、niri が自動的に選びます。
+    // niri の実行中に `niri msg outputs` を実行すると、すべての出力とモードを確認できます。
+    mode "1920x1080@120.030"
+
+    // 倍率は整数でも小数でも指定できます。たとえば 150% にするには 1.5 を指定します。
+    scale 2
+
+    // transform は出力を反時計回りに回転します。指定できる値:
+    // normal、90、180、270、flipped、flipped-90、flipped-180、flipped-270
+    transform "normal"
+
+    // グローバル座標空間における出力の位置。
+    // "focus-monitor-left" のような方向指定のモニター操作や、カーソルの移動に影響します。
+    // カーソルは直接隣り合う出力の間でのみ移動できます。
+    // 位置を決めるときは、出力の倍率と回転を考慮する必要があります:
+    // 出力のサイズは論理ピクセル（倍率適用後）で表されます。
+    // たとえば、倍率 2.0 の 3840×2160 の出力は論理サイズが 1920×1080 になるため、
+    // 別の出力をそのすぐ右に隣接させるには、x を 1920 にします。
+    // 位置が未指定の場合や、他の出力と重なる場合は、
+    // 自動的に配置されます。
+    position x=1280 y=0
+}
+
+// ウィンドウの配置とサイズに関する設定。
+// 詳しくは wiki を参照してください:
+// https://niri-wm.github.io/niri/Configuration:-Layout
+layout {
+    // ウィンドウの周囲の隙間を論理ピクセルで指定します。
+    gaps 16
+
+    // フォーカス変更時にカラムを中央に寄せる条件。指定できる値:
+    // - "never": デフォルト。画面外のカラムにフォーカスすると、画面の左端か
+    //   右端に寄せて表示します。
+    // - "always": フォーカス中のカラムを常に中央に表示します。
+    // - "on-overflow": 直前にフォーカスしていたカラムと一緒に画面に
+    //   収まらない場合に、中央に表示します。
+    center-focused-column "never"
+
+    // "switch-preset-column-width" (Mod+R) で切り替える幅をカスタマイズできます。
+    preset-column-widths {
+        // proportion は、隙間を考慮したうえで、出力の幅に対する割合で幅を指定します。
+        // たとえば "proportion 0.25" のウィンドウ 4 枚は、1 つの出力にぴったり収まります。
+        // デフォルトのプリセット幅は出力の 1/3、1/2、2/3 です。
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+
+        // fixed は幅を論理ピクセルで正確に指定します。
+        // fixed 1920
+    }
+
+    // "switch-preset-window-height" (Mod+Ctrl+Shift+R) で切り替える高さもカスタマイズできます。
+    // preset-window-heights { }
+
+    // 新しいウィンドウのデフォルトの幅を変更できます。
+    default-column-width { proportion 0.5; }
+    // 波括弧の中を空にすると、ウィンドウ自身が初期の幅を決めます。
+    // default-column-width {}
+
+    // デフォルトでは、フォーカスリングとボーダーはウィンドウの背後に
+    // 塗りつぶしの矩形として描画されます。そのため、半透明のウィンドウでは透けて見えます。
+    // これは、クライアント側装飾 (CSD) を使うウィンドウが任意の形を取り得るためです。
+    //
+    // これが気になる場合は、下の `prefer-no-csd` のコメントを外してください。
+    // クライアント側装飾の省略に同意したウィンドウについては、niri はフォーカスリングと
+    // ボーダーをウィンドウの「周囲」に描画します。
+    //
+    // あるいは、`draw-border-with-background` というウィンドウルールで
+    // この挙動を上書きすることもできます。
+
+    // フォーカスリングの見た目を変更できます。
+    focus-ring {
+        // フォーカスリングを無効にするには、次の行のコメントを外してください。
+        // off
+
+        // リングがウィンドウの外側に広がる幅（論理ピクセル）。
+        width 4
+
+        // 色はいくつかの方法で指定できます:
+        // - CSS の色名: "red"
+        // - RGB の16進数: "#rgb"、"#rgba"、"#rrggbb"、"#rrggbbaa"
+        // - CSS 風の記法: "rgb(255, 127, 0)"、rgba()、hsl() など。
+
+        // アクティブなモニター上のリングの色。
+        active-color "#7fc8ff"
+
+        // 非アクティブなモニター上のリングの色。
+        //
+        // フォーカスリングはアクティブなウィンドウの周りにしか描画されないため、
+        // inactive-color が見えるのは他のモニター上だけです。
+        inactive-color "#505050"
+
+        // グラデーションも使えます。指定すると単色より優先されます。
+        // グラデーションは CSS の linear-gradient(angle, from, to) と同じように描画されます。
+        // angle は linear-gradient と同じもので、省略可能です。
+        // デフォルトは 180（上から下へのグラデーション）です。
+        // Web 上の CSS linear-gradient ツールを使って設定を作れます。
+        // 色空間の変更にも対応しています。詳しくは wiki を参照してください。
+        //
+        // active-gradient from="#80c8ff" to="#c7ff7f" angle=45
+
+        // ウィンドウ単体ではなく、ワークスペースの表示全体を基準にして
+        // グラデーションをかけることもできます。
+        // その場合は relative-to="workspace-view" を指定します。
+        //
+        // inactive-gradient from="#505050" to="#808080" angle=45 relative-to="workspace-view"
+    }
+
+    // ボーダーを追加することもできます。フォーカスリングに似ていますが、常に表示されます。
+    border {
+        // 設定項目はフォーカスリングと同じです。
+        // ボーダーを有効にする場合は、おそらくフォーカスリングを無効にしたくなるでしょう。
+        off
+        // on
+
+        width 4
+        active-color "#ffc87f"
+        inactive-color "#505050"
+
+        // 注意を要求しているウィンドウのボーダーの色。
+        urgent-color "#9b0000"
+
+        // グラデーションでは、いくつかの異なる補間色空間を使えます。
+        // たとえば次は、in="oklch longer hue" を使ったパステル調の虹色グラデーションです。
+        //
+        // active-gradient from="#e5989b" to="#ffb4a2" angle=45 relative-to="workspace-view" in="oklch longer hue"
+
+        // inactive-gradient from="#505050" to="#808080" angle=45 relative-to="workspace-view"
+    }
+
+    // ウィンドウのドロップシャドウを有効にできます。
+    shadow {
+        // 影を有効にするには、次の行のコメントを外してください。
+        // on
+
+        // デフォルトでは、影はウィンドウの周囲にのみ描画され、背後には描画されません。
+        // 影をウィンドウの背後にも描画するには、この設定のコメントを外してください。
+        //
+        // なお、niri には CSD ウィンドウの角の丸み（半径）を知る手段がありません。
+        // そのためウィンドウの角は直角だとみなすことになり、CSD の丸い角の内側に
+        // 影の描画の乱れが生じます。この設定はその乱れを
+        // 解消します。
+        //
+        // ただし、代わりに prefer-no-csd や geometry-corner-radius を
+        // 設定することもできます。そうすれば niri は角の半径を把握できるので、
+        // 影をウィンドウの背後に描画しなくても
+        // 正しく描画できます。ウィンドウがクライアント側の影を
+        // 描画している場合は、それも取り除かれます。
+        // draw-behind-window true
+
+        // 影の見た目を変更できます。以下の値は論理ピクセル単位で、
+        // CSS の box-shadow のプロパティに対応しています。
+
+        // softness は影のぼかし半径を指定します。
+        softness 30
+
+        // spread は影を広げます。
+        spread 5
+
+        // offset は影をウィンドウに対してずらします。
+        offset x=0 y=5
+
+        // 影の色と不透明度も変更できます。
+        color "#0007"
+    }
+
+    // struts は、layer-shell のパネルと同じように、ウィンドウが使う領域を狭めます。
+    // 外側の隙間のようなものと考えてください。単位は論理ピクセルです。
+    // 左右の struts を設定すると、隣のウィンドウが常に少し見えるようになります。
+    // 上下の struts は、layer-shell のパネルと通常の隙間が占める領域に加えて、
+    // 単に外側の隙間を追加します。
+    struts {
+        // left 64
+        // right 64
+        // top 64
+        // bottom 64
+    }
+}
+
+// 起動時にプロセスを立ち上げるには、次のような行を追加します。
+// niri をセッションとして実行している場合は xdg-desktop-autostart に対応しているので、
+// そちらのほうが便利かもしれません。
+// 起動コマンドの他の例は、下の binds セクションを参照してください。
+
+// 次の行は、Wayland コンポジタでよく使われるバー waybar を起動します。
+// spawn-at-startup "waybar"
+
+// シェルコマンド（変数やパイプなど）を実行するには spawn-sh-at-startup を使います:
+// spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
+
+hotkey-overlay {
+    // 起動時の「Important Hotkeys」ポップアップを無効にするには、次の行のコメントを外してください。
+    // skip-at-startup
+}
+
+// 次の行のコメントを外すと、可能な場合はクライアント側装飾を省くようクライアントに要求します。
+// クライアントが明示的に CSD を要求した場合は、その要求が尊重されます。
+// また、クライアントにはタイル状に配置されていることが通知され、クライアント側の角の丸みが一部なくなります。
+// このオプションは、一部の半透明ウィンドウの背後にボーダー/フォーカスリングが描画される問題も解決します。
+// 有効・無効を切り替えた場合、反映するにはアプリの再起動が必要です。
+// prefer-no-csd
+
+// スクリーンショットの保存先を変更できます。
+// 先頭の ~ はホームディレクトリに展開されます。
+// パスは strftime(3) で整形され、撮影日時が入ります。
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// null を指定すると、ディスクへの保存を無効にできます。
+// screenshot-path null
+
+// アニメーションの設定。
+// 個々のアニメーションの設定方法は wiki で説明されています:
+// https://niri-wm.github.io/niri/Configuration:-Animations
+animations {
+    // コメントを外すと、すべてのアニメーションを無効にします。
+    // off
+
+    // すべてのアニメーションをこの倍率で遅くします。1 未満の値にすると逆に速くなります。
+    // slowdown 3.0
+}
+
+// ウィンドウルールを使うと、ウィンドウごとに挙動を調整できます。
+// 詳しくは wiki を参照してください:
+// https://niri-wm.github.io/niri/Configuration:-Window-Rules
+
+// WezTerm の初回 configure に関する不具合を、
+// default-column-width を空にすることで回避します。
+window-rule {
+    // これはデフォルト設定なので、誤検出を避けるために、
+    // この正規表現は意図的にできるだけ厳密にしています。
+    // 必要に応じて app-id="wezterm" だけでも構いません。
+    match app-id=r#"^org\.wezfurlong\.wezterm$"#
+    default-column-width {}
+}
+
+// Firefox のピクチャーインピクチャーのプレーヤーを、デフォルトでフローティングで開きます。
+window-rule {
+    // この app-id の正規表現は、次の両方にマッチします:
+    // - ホストの Firefox（app-id は "firefox"）
+    // - Flatpak 版 Firefox（app-id は "org.mozilla.firefox"）
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// 例: 2 つのパスワードマネージャーを画面キャプチャから隠します。
+// （この例のルールは、先頭の "/-" でコメントアウトされています。）
+/-window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+
+    block-out-from "screen-capture"
+
+    // サードパーティのスクリーンショットツールには映したい場合は、代わりにこちらを使います。
+    // block-out-from "screencast"
+
+    // 黒い矩形を描画する代わりに、ウィンドウを完全に隠すこともできます。
+    // 注意: この方法では、意図せず機密情報を露出してしまうおそれがあります。
+    // block-out-from "screencast" kind="hide"
+}
+
+// 例: すべてのウィンドウの角を丸くします。
+// （この例のルールは、先頭の "/-" でコメントアウトされています。）
+/-window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+binds {
+    // キーは、+ で区切った修飾キーと、末尾の XKB キー名で
+    // 指定します。特定のキーの XKB 名は、wev などのプログラムで
+    // 調べられます。
+    //
+    // "Mod" は特別な修飾キーで、TTY 上で実行している場合は Super、
+    // winit ウィンドウとして実行している場合は Alt になります。
+    //
+    // ここで割り当てられるアクションのほとんどは、
+    // `niri msg action do-something` でプログラムから呼び出すこともできます。
+    //
+    // `niri msg action --help` を実行すると一覧を確認できます。
+
+    // Mod-Shift-/ は通常 Mod-? と同じで、
+    // 重要なホットキーの一覧を表示します。
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // プログラム起動の推奨キー割り当て: ターミナル、アプリランチャー、画面ロック。
+    Mod+T hotkey-overlay-title="ターミナルを開く: alacritty" { spawn "alacritty"; }
+    Mod+D hotkey-overlay-title="アプリを起動: fuzzel" { spawn "fuzzel"; }
+    Super+Alt+L hotkey-overlay-title="画面をロック: swaylock" { spawn "swaylock"; }
+
+    // シェルコマンドを実行するには spawn-sh を使います。パイプや複数のコマンドが必要な場合に使ってください。
+    // 注意: コマンド全体を 1 つの引数として渡します。そのまま `sh -c` に渡されます。
+    // たとえば次は、スクリーンリーダー (orca) を切り替える標準的な割り当てです。
+    Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
+
+    // PipeWire と WirePlumber 向けの音量キー割り当ての例。
+    // allow-when-locked=true を付けると、セッションがロックされていても動作します。
+    // spawn-sh を使うと、コマンドと一緒に複数の引数を渡せます。
+    // "-l 1.0" は音量の上限を 100% にします。
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+
+    // playerctl を使ったメディアキー割り当ての例。
+    // MPRIS に対応したメディアプレーヤーならどれでも動作します。
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioPause       allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
+
+    // brightnessctl を使った輝度キー割り当ての例。
+    // （"sh" を経由しないように）通常の spawn に複数の引数を渡すこともできますが、
+    // その場合は引数を 1 つずつ別々の "" で囲む必要があります。
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+
+    // ノート PC の中には、タッチパッドを切り替えるキーがあるものもあります。
+    XF86TouchpadToggle repeat=false { toggle-touchpad; }
+
+    // Overview（ワークスペースとウィンドウを縮小して一覧表示する画面）を開閉します。
+    // マウスを左上のホットコーナーに移動するか、
+    // タッチパッドを 4 本指で上にスワイプしても開けます。
+    //
+    // これはキーを離したときに動作する割り当てです。
+    // Mod だけを押して離すと実行されます。
+    Mod {
+        release { toggle-overview; }
+    }
+
+    // 次のように、押したときと離したときの両方にアクションを割り当てることもできます。
+    // 押下時のアクションが実行された場合は、解放時のアクションも
+    // 必ず実行されます。
+    // これはプッシュ・トゥ・トークのような割り当てに便利です。
+    // Alt+Shift {
+    //     press   { spawn "notify-send" "Enable push-to-talk!"; }
+    //     release { spawn "notify-send" "Disable push-to-talk!"; }
+    // }
+
+    // 次は、ウィンドウを閉じる・フォーカスする・移動するための標準的な割り当てです。
+    Mod+Q repeat=false { close-window; }
+    Alt+F4 repeat=false { close-window; }
+
+    // ウィンドウのカラム（列）は niri の重要な構成要素で、
+    // 多くの割り当ては個々のウィンドウではなくカラムを操作します。
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+    Mod+H     { focus-column-left; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+L     { focus-column-right; }
+
+    Mod+Ctrl+Left  { move-column-left; }
+    Mod+Ctrl+Down  { move-window-down; }
+    Mod+Ctrl+Up    { move-window-up; }
+    Mod+Ctrl+Right { move-column-right; }
+    Mod+Ctrl+H     { move-column-left; }
+    Mod+Ctrl+J     { move-window-down; }
+    Mod+Ctrl+K     { move-window-up; }
+    Mod+Ctrl+L     { move-column-right; }
+
+    // カラム内の最初や最後のウィンドウに達したら
+    // ワークスペースをまたいで移動する、別のコマンドです。
+    // Mod+J     { focus-window-or-workspace-down; }
+    // Mod+K     { focus-window-or-workspace-up; }
+    // Mod+Ctrl+J     { move-window-down-or-to-workspace-down; }
+    // Mod+Ctrl+K     { move-window-up-or-to-workspace-up; }
+
+    Mod+Home { focus-column-first; }
+    Mod+End  { focus-column-last; }
+    Mod+Ctrl+Home { move-column-to-first; }
+    Mod+Ctrl+End  { move-column-to-last; }
+
+    Mod+Shift+Left  { focus-monitor-left; }
+    Mod+Shift+Down  { focus-monitor-down; }
+    Mod+Shift+Up    { focus-monitor-up; }
+    Mod+Shift+Right { focus-monitor-right; }
+    Mod+Shift+H     { focus-monitor-left; }
+    Mod+Shift+J     { focus-monitor-down; }
+    Mod+Shift+K     { focus-monitor-up; }
+    Mod+Shift+L     { focus-monitor-right; }
+
+    Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+Down  { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+Up    { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+H     { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+J     { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+K     { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+L     { move-column-to-monitor-right; }
+
+    // 単一のウィンドウだけを移動するコマンドもあります:
+    // Mod+Shift+Ctrl+Left  { move-window-to-monitor-left; }
+    // ...
+
+    Mod+Page_Down      { focus-workspace-down; }
+    Mod+Page_Up        { focus-workspace-up; }
+    Mod+U              { focus-workspace-down; }
+    Mod+I              { focus-workspace-up; }
+    Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
+    Mod+Ctrl+U         { move-column-to-workspace-down; }
+    Mod+Ctrl+I         { move-column-to-workspace-up; }
+
+    // 単一のウィンドウだけを移動するコマンドもあります:
+    // Mod+Ctrl+Page_Down { move-window-to-workspace-down; }
+    // ...
+
+    // 現在のワークスペースのすぐ下または上に新しいワークスペースを挿入し、カラムを移動します。
+    Mod+Ctrl+Shift+Page_Down { move-column-to-new-workspace-below; }
+    Mod+Ctrl+Shift+Page_Up   { move-column-to-new-workspace-above; }
+    Mod+Ctrl+Shift+U         { move-column-to-new-workspace-below; }
+    Mod+Ctrl+Shift+I         { move-column-to-new-workspace-above; }
+
+    // ワークスペース全体を、ワークスペース一覧の中で上下に移動します。
+    // ワークスペースを隣り合わせにして、1 つの割り当てで行き来できるようにするのに便利です。
+    Mod+Shift+Page_Down { move-workspace-down; }
+    Mod+Shift+Page_Up   { move-workspace-up; }
+    Mod+Shift+U         { move-workspace-down; }
+    Mod+Shift+I         { move-workspace-up; }
+
+    // ワークスペース全体を別のモニターに移動できます。
+    // 新しいモニターを接続して、作業の一部をそちらに移したいときに便利です。
+    Super+Shift+Alt+Left  { move-workspace-to-monitor-left; }
+    Super+Shift+Alt+Down  { move-workspace-to-monitor-down; }
+    Super+Shift+Alt+Up    { move-workspace-to-monitor-up; }
+    Super+Shift+Alt+Right { move-workspace-to-monitor-right; }
+    Super+Shift+Alt+H     { move-workspace-to-monitor-left; }
+    Super+Shift+Alt+J     { move-workspace-to-monitor-down; }
+    Super+Shift+Alt+K     { move-workspace-to-monitor-up; }
+    Super+Shift+Alt+L     { move-workspace-to-monitor-right; }
+
+    // マウスホイールの 1 目盛りごとのスクロールは、次の構文で割り当てます。
+    // これらの割り当ては、natural-scroll の設定に応じて方向が変わります。
+    //
+    // ワークスペースが高速で切り替わりすぎないように、
+    // cooldown-ms プロパティを使えます。割り当ての実行間隔がこの値に制限されます。
+    // cooldown はどの割り当てにも設定できますが、ホイールで最も役立ちます。
+    Mod+WheelScrollDown      cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
+
+    Mod+WheelScrollRight      { focus-column-right; }
+    Mod+WheelScrollLeft       { focus-column-left; }
+    Mod+Ctrl+WheelScrollRight { move-column-right; }
+    Mod+Ctrl+WheelScrollLeft  { move-column-left; }
+
+    // アプリでは通常、Shift を押しながら上下にスクロールすると
+    // 横スクロールになります。次の割り当てはそれを再現します。
+    Mod+Shift+WheelScrollDown      { focus-column-right; }
+    Mod+Shift+WheelScrollUp        { focus-column-left; }
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
+    Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
+
+    // 同じように、タッチパッドのスクロールの「目盛り」も割り当てられます。
+    // タッチパッドのスクロールは連続的なので、これらの割り当てでは
+    // 一定の間隔に区切って扱います。
+    // これらの割り当てもタッチパッドの natural-scroll の影響を受けます。
+    // デフォルトでタッチパッドの natural-scroll を有効にしているため、
+    // この例の割り当ては「反転」しています。
+    // Mod+TouchpadScrollDown { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.02+"; }
+    // Mod+TouchpadScrollUp   { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.02-"; }
+
+    // ワークスペースは番号で指定できます。ただし、niri は
+    // ワークスペースが動的に増減する仕組みなので、これらのコマンドは
+    // いわば「できる範囲で対応する」ものです。現在のワークスペース数より
+    // 大きい番号を指定すると、代わりに一番下の
+    // （空の）ワークスペースが対象になります。
+    //
+    // たとえば、ワークスペースが 2 つと空が 1 つある場合、番号 3、4、5 などは
+    // すべて 3 番目のワークスペースを指します。
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
+
+    // 単一のウィンドウだけを移動するコマンドもあります:
+    // Mod+Ctrl+1 { move-window-to-workspace 1; }
+
+    // 現在と直前のワークスペースの間でフォーカスを切り替えます。
+    // Mod+Tab { focus-workspace-previous; }
+
+    // 次の割り当ては、フォーカス中のウィンドウをカラムに出し入れします。
+    // ウィンドウがカラム内で単独の場合は、隣のカラムに取り込みます。
+    // すでに他のウィンドウとカラムを共有している場合は、外に出します。
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+
+    // 右側のウィンドウを 1 つ、フォーカス中のカラムの一番下に取り込みます。
+    Mod+Comma  { consume-window-into-column; }
+    // フォーカス中のカラムの一番下のウィンドウを右に追い出します。
+    Mod+Period { expel-window-from-column; }
+
+    // preset-column-widths で設定した幅を順に切り替えます。
+    Mod+R { switch-preset-column-width; }
+    // 逆順にプリセットを切り替えることもできます。
+    Mod+Shift+R { switch-preset-column-width-back; }
+
+    Mod+Ctrl+Shift+R { switch-preset-window-height; }
+    Mod+Ctrl+R { reset-window-height; }
+
+    Mod+F { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+
+    // maximize-column はウィンドウの周囲に隙間とボーダーを残しますが、
+    // maximize-window-to-edges は残しません。ウィンドウは画面の端まで広がります。
+    // この割り当ては、タイトルバーのダブルクリックなどによる
+    // 通常のウィンドウ最大化に相当します。
+    Mod+M { maximize-window-to-edges; }
+
+    // フォーカス中のカラムを、完全に表示されている他のカラムが使っていない領域まで広げます。
+    // カラムで「残りのスペースを埋める」動作です。
+    Mod+Ctrl+F { expand-column-to-available-width; }
+
+    Mod+C { center-column; }
+
+    // 完全に表示されているすべてのカラムを画面中央に寄せます。
+    Mod+Ctrl+C { center-visible-columns; }
+
+    // 幅の細かい調整。
+    // このコマンドでは次の指定もできます:
+    // * 幅をピクセルで指定: "1000"
+    // * 幅をピクセル単位で増減: "-5" または "+5"
+    // * 幅を画面幅に対する割合で指定: "25%"
+    // * 幅を画面幅に対する割合で増減: "-10%" または "+10%"
+    // ピクセル指定には論理ピクセル（倍率適用後）を使います。つまり倍率 2.0 の出力では、
+    // set-column-width "100" でカラムは物理的には 200 ピクセルを占めます。
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+
+    // 他のウィンドウと同じカラムにある場合の、高さの細かい調整。
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    // フォーカス中のウィンドウを、フローティングとタイリングの間で移動します。
+    Mod+V       { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+
+    // カラムのタブ表示モードを切り替えます。
+    // このカラム内のウィンドウは、縦に積み重ねる代わりに
+    // 縦並びのタブとして表示されます。
+    Mod+W { toggle-column-tabbed-display; }
+
+    // レイアウトを切り替えるアクション。
+    // 注意: コメントを外す場合は、上の xkb options で同じキーに
+    // レイアウト切り替えが設定されていないことを必ず確認してください。
+    // 同じホットキーに両方を設定すると、押すたびに 2 回切り替わり
+    // （xkb で 1 回、niri で 1 回）、正しく切り替わらなくなります。
+    // Mod+Space       { switch-layout "next"; }
+    // Mod+Shift+Space { switch-layout "prev"; }
+
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+
+    // ウィンドウのスクリーンキャストを開始するときに、特別な
+    // "niri Dynamic Cast Target" ストリームを選べます。その後は次の割り当てで、
+    // ストリームを再起動せずに表示内容を変更できます。
+    //
+    // https://niri-wm.github.io/niri/Screencasting.html#dynamic-screencast-target
+    Super+Alt+M { set-dynamic-cast-monitor; }  // フォーカス中のモニターを表示。
+    Super+Alt+W { set-dynamic-cast-window; }   // フォーカス中のウィンドウを表示。
+    Super+Alt+C { clear-dynamic-cast-target; } // クリア（何も表示しない）。
+
+    // リモートデスクトップクライアントやソフトウェア KVM スイッチなどのアプリは、
+    // ここで定義したキーボードショートカットの処理を止めるよう niri に要求することがあります。
+    // これにより、たとえばキー入力をそのままリモートマシンに転送できます。
+    // 不具合のあるアプリにセッションを乗っ取られたままにならないよう、
+    // この抑制を切り替える脱出用の割り当てを用意しておくことをおすすめします。
+    //
+    // allow-inhibiting=false プロパティは他の割り当てにも指定できます。
+    // 指定すると、抑制が有効な間でも niri が常にその割り当てを処理します。
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // quit アクションは、誤って終了しないように確認ダイアログを表示します。
+    Mod+Shift+E { quit; }
+    Ctrl+Alt+Delete { quit; }
+
+    // モニターの電源を切ります。再び点けるには、マウスを動かすか
+    // 任意のキーを押すなど、何か入力してください。
+    Mod+Shift+P { power-off-monitors; }
+
+    Mod+Print {
+        spawn-sh "wl-paste --type image/png | swappy -f -";
+    }
+
+}
